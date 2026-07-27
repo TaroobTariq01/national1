@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NFL Toll Manufacturing — Current-State Process Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F7F5F0; --panel:#FFFFFF; --ink:#1B2A31; --muted:#5E6B72; --hair:#E2DED5;
+    --anchor:#1F4E5F; --nfl:#2E6E8E; --gate:#6B4E93; --vendor:#C0741F; --cross:#5B6A70;
+    --known-bg:#EAF1E4; --known-ink:#3B6D11; --unknown-bg:#EFECE4; --unknown-ink:#7A736A;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:'IBM Plex Sans',system-ui,sans-serif;line-height:1.6;font-size:16px;}
+  .wrap{max-width:960px;margin:0 auto;padding:2.5rem 1.5rem 5rem;}
+  code,.mono{font-family:'IBM Plex Mono',monospace;}
+
+  header.doc{border-top:5px solid var(--anchor);padding-top:1.5rem;margin-bottom:2.5rem;}
+  .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--vendor);font-weight:600;}
+  h1{font-size:2rem;line-height:1.15;margin:.4rem 0 .6rem;font-weight:700;letter-spacing:-.01em;}
+  .sub{color:var(--muted);max-width:60ch;margin:0 0 1rem;}
+  .refs{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;font-size:13px;color:var(--muted);
+    border-top:1px solid var(--hair);padding-top:.9rem;}
+  .refs b{color:var(--ink);font-weight:600;}
+
+  h2{font-size:1.35rem;margin:3rem 0 .3rem;font-weight:600;letter-spacing:-.01em;
+    display:flex;align-items:baseline;gap:.6rem;}
+  h2 .n{font-family:'IBM Plex Mono',monospace;font-size:.85rem;color:var(--vendor);font-weight:600;}
+  h2+.lede{color:var(--muted);margin:.2rem 0 1.4rem;max-width:66ch;}
+  h3{font-size:1.02rem;margin:1.8rem 0 .5rem;font-weight:600;}
+
+  .legend{display:flex;flex-wrap:wrap;gap:.5rem .9rem;margin:1.2rem 0 0;font-size:12.5px;}
+  .legend span{display:inline-flex;align-items:center;gap:.4rem;color:var(--muted);}
+  .dot{width:11px;height:11px;border-radius:3px;display:inline-block;}
+
+  .phase{margin:1.6rem 0 0;}
+  .phase-hd{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--anchor);font-weight:600;border-bottom:1px solid var(--hair);
+    padding-bottom:.4rem;margin-bottom:1rem;}
+  .phase-hd em{font-style:normal;color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0;}
+
+  .step{background:var(--panel);border:1px solid var(--hair);border-left:4px solid var(--cross);
+    border-radius:8px;padding:.7rem .95rem;display:grid;
+    grid-template-columns:2.1rem 1fr auto;gap:.2rem .8rem;align-items:center;}
+  .step.nfl{border-left-color:var(--nfl);} .step.gate{border-left-color:var(--gate);}
+  .step.vendor{border-left-color:var(--vendor);} .step.cross{border-left-color:var(--cross);}
+  .step .idx{font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--muted);font-size:.9rem;grid-row:1/3;}
+  .step .nm{font-weight:600;font-size:.98rem;}
+  .step .wt{color:var(--muted);font-size:.86rem;grid-column:2;}
+  .step .own{grid-column:2;font-family:'IBM Plex Mono',monospace;font-size:11px;
+    text-transform:uppercase;letter-spacing:.05em;color:var(--nfl);margin-top:.15rem;}
+  .step.gate .own{color:var(--gate);} .step.vendor .own{color:var(--vendor);} .step.cross .own{color:var(--cross);}
+  .chip{grid-row:1/3;justify-self:end;font-family:'IBM Plex Mono',monospace;font-size:11.5px;
+    font-weight:600;padding:.25rem .55rem;border-radius:20px;white-space:nowrap;text-align:center;}
+  .chip.k{background:var(--known-bg);color:var(--known-ink);}
+  .chip.u{background:var(--unknown-bg);color:var(--unknown-ink);}
+  .arrow{text-align:center;color:#C3BDB0;font-size:1.1rem;line-height:1;margin:.28rem 0;}
+  .branch{background:#FBFAF6;border:1px dashed var(--hair);border-radius:8px;
+    padding:.7rem .95rem;margin-top:.5rem;font-size:.88rem;color:var(--muted);}
+  .branch b{color:var(--ink);font-weight:600;}
+
+  table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:13.5px;}
+  th,td{text-align:left;padding:.6rem .7rem;border-bottom:1px solid var(--hair);vertical-align:top;}
+  th{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--muted);font-weight:600;background:#F1EEE7;}
+  td .k{color:var(--known-ink);font-weight:600;} td .u{color:var(--unknown-ink);font-style:italic;}
+  tbody tr:hover{background:#FBFAF6;}
+
+  .card{background:var(--panel);border:1px solid var(--hair);border-radius:8px;
+    padding:.9rem 1.1rem;margin:.7rem 0;border-left:4px solid var(--vendor);}
+  .card h4{margin:0 0 .25rem;font-size:.98rem;font-weight:600;}
+  .card .why{color:var(--muted);font-size:.9rem;margin:0;}
+  .card .val{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--vendor);font-weight:600;}
+
+  .tl{border-left:2px solid var(--hair);margin:1rem 0 1rem .5rem;padding-left:1.2rem;}
+  .tl .stage{position:relative;margin-bottom:1.1rem;}
+  .tl .stage::before{content:"";position:absolute;left:-1.55rem;top:.35rem;width:9px;height:9px;
+    border-radius:50%;background:var(--anchor);}
+  .tl .sname{font-weight:600;}
+  .tl .sd{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);}
+  .tl .sd .k{color:var(--known-ink);} .tl .sd .u{color:var(--unknown-ink);}
+  .tot{background:var(--anchor);color:#fff;border-radius:8px;padding:.9rem 1.1rem;margin-top:1rem;}
+  .tot b{font-family:'IBM Plex Mono',monospace;}
+
+  .note{background:#FBF3E4;border:1px solid #F0D9A8;border-radius:8px;padding:.8rem 1rem;
+    font-size:.9rem;color:#7A5A16;margin:1.2rem 0;}
+  .note b{color:#5E440F;}
+  .foot{margin-top:3rem;border-top:1px solid var(--hair);padding-top:1rem;font-size:12px;color:var(--muted);}
+  @media (max-width:560px){ h1{font-size:1.6rem;} .step{grid-template-columns:1.8rem 1fr;} .chip{grid-row:auto;grid-column:2;justify-self:start;margin-top:.3rem;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc">
+  <div class="eyebrow">Current-state analysis · Model 3</div>
+  <h1>NFL Toll Manufacturing: Idea → Shelf Process Map</h1>
+  <p class="sub">Both Supply Chain SOPs merged into one continuous current-state map — from onboarding an outside manufacturer through to product on shelf. This is NFL's existing third-party manufacturing setup ("Model 3").</p>
+  <div class="refs">
+    <span><b>SOP A</b> · Sub-Contractor Onboarding · NFL/SCM/3/001</span>
+    <span><b>SOP B</b> · Subcontracting Process · NFL/PRO/3/006</span>
+    <span><b>3PM</b> = third-party manufacturer · <b>RM</b> = raw materials</span>
+  </div>
+</header>
+
+<!-- SECTION 1 -->
+<h2><span class="n">01</span> Current-state process map</h2>
+<p class="lede">One continuous flow. Onboarding (SOP A) runs once to qualify a vendor; the production cycle (SOP B) then repeats for every order. Colour = who owns the step; the chip on the right = duration stated in the SOP, or "unknown" where none is given.</p>
+
+<div class="legend">
+  <span><i class="dot" style="background:var(--nfl)"></i>NFL operational (Planning, Procurement, Stores)</span>
+  <span><i class="dot" style="background:var(--gate)"></i>Approval / quality gate (QC, Legal, Finance)</span>
+  <span><i class="dot" style="background:var(--vendor)"></i>3PM vendor</span>
+  <span><i class="dot" style="background:var(--cross)"></i>Cross-functional</span>
+  <span><i class="dot" style="background:var(--known-bg);border:1px solid var(--known-ink)"></i>known time</span>
+  <span><i class="dot" style="background:var(--unknown-bg);border:1px solid var(--unknown-ink)"></i>unknown</span>
+</div>
+
+<div class="phase">
+  <div class="phase-hd">Phase 1 — Onboarding a new vendor <em>· one-time; skipped if a qualified vendor already exists</em></div>
+
+  <div class="step cross"><span class="idx">1</span><span class="nm">Product brief</span><span class="chip k">10 bus. days</span><span class="wt">What to make, forecast, launch date, pricing expectation.</span><span class="own">Marketing / Commercial</span></div>
+  <div class="arrow">↓</div>
+  <div class="step nfl"><span class="idx">2</span><span class="nm">Vendor identification &amp; initial talks</span><span class="chip k">10 bus. days</span><span class="wt">Find candidate 3PMs, discuss product, get their consent.</span><span class="own">Supply Chain</span></div>
+  <div class="arrow">↓</div>
+  <div class="step cross"><span class="idx">3</span><span class="nm">Capability &amp; due diligence</span><span class="chip k">10 bus. days</span><span class="wt">Assess capacity, infrastructure, hygiene standards, specs, stability.</span><span class="own">IRD</span></div>
+  <div class="arrow">↓</div>
+  <div class="step gate"><span class="idx">4</span><span class="nm">Initial quality audit</span><span class="chip k">10 bus. days</span><span class="wt">Audit the vendor's processes, list gaps, verify closure.</span><span class="own">QA</span></div>
+  <div class="arrow">↓</div>
+  <div class="step cross"><span class="idx">5</span><span class="nm">Formulation/packaging approval + trials</span><span class="chip k">10 bus. days</span><span class="wt">IRD approves recipe &amp; pack, runs trial batches — in parallel, Supply Chain finalises rates.</span><span class="own">IRD ‖ Supply Chain</span></div>
+  <div class="arrow">↓</div>
+  <div class="step gate"><span class="idx">6</span><span class="nm">Commercial review &amp; pre-production sign-off</span><span class="chip u">unknown</span><span class="wt">Review commercials; contract must be signed before any real production.</span><span class="own">Supply Chain + Finance</span></div>
+  <div class="arrow">↓</div>
+  <div class="step gate"><span class="idx">7</span><span class="nm">Legal drafting &amp; contract negotiation</span><span class="chip k">60–90 days</span><span class="wt">Draft the 3P agreement and negotiate to signature. 60 days standard, up to 90.</span><span class="own">Legal</span></div>
+</div>
+
+<div class="arrow" style="font-size:1.4rem;margin:.8rem 0;">↓</div>
+
+<div class="phase">
+  <div class="phase-hd">Phase 2 — Production cycle <em>· repeats every order once the vendor is live</em></div>
+
+  <div class="step cross"><span class="idx">8</span><span class="nm">Finished-goods requisition</span><span class="chip k">70 days ahead</span><span class="wt">Raise the FG purchase requisition to Procurement by the 5th of the month, ~70 days before need.</span><span class="own">Planning</span></div>
+  <div class="arrow">↓</div>
+  <div class="step nfl"><span class="idx">9</span><span class="nm">PR → PO + BOM ordering</span><span class="chip k">2–5 days</span><span class="wt">Convert requisition to order, work out the bill of materials, place component orders. 2 days fixed-rate / 5 non-fixed.</span><span class="own">Procurement</span></div>
+  <div class="arrow">↓</div>
+  <div class="step nfl"><span class="idx">10</span><span class="nm">Raw-material sourcing &amp; delivery</span><span class="chip u">unknown</span><span class="wt">NFL procures the ingredients itself and has them delivered. Order placed in 2–5 days; actual delivery lead time not stated.</span><span class="own">Procurement</span></div>
+  <div class="arrow">↓</div>
+  <div class="step nfl"><span class="idx">11</span><span class="nm">Packaging (polybags) arrival</span><span class="chip k">25 days</span><span class="wt">Printed packaging arrives from supplier. 35-day safety stock held to buffer this.</span><span class="own">Procurement / supplier</span></div>
+  <div class="arrow">↓</div>
+  <div class="step gate"><span class="idx">12</span><span class="nm">Over-printing &amp; stickering</span><span class="chip k">2+2+7 days</span><span class="wt">Pull artwork from the spec (2), QC approves artwork (2), print/sticker run (7).</span><span class="own">Procurement / QC / vendor</span></div>
+  <div class="arrow">↓</div>
+  <div class="step nfl"><span class="idx">13</span><span class="nm">Transfer to 3PM + incoming QC + receipt</span><span class="chip u">24h GR · QC unknown</span><span class="wt">Ship RM + packaging to the vendor; QC inspects incoming material; store logs goods receipt within 24 hours of notice.</span><span class="own">Stores / QC</span></div>
+  <div class="arrow">↓</div>
+  <div class="step vendor"><span class="idx">14</span><span class="nm">Production at 3PM</span><span class="chip k">30–40 days</span><span class="wt">The vendor manufactures the product. 30 days most vendors; 40 for Ittefaq.</span><span class="own">3PM vendor</span></div>
+  <div class="arrow">↓</div>
+  <div class="step gate"><span class="idx">15</span><span class="nm">Finished-goods QC before lifting</span><span class="chip u">unknown</span><span class="wt">QC inspects the finished lot at the vendor site and clears it for pickup.</span><span class="own">QA / QC</span></div>
+  <div class="arrow">↓</div>
+  <div class="step nfl"><span class="idx">16</span><span class="nm">Goods receipt &amp; lifting</span><span class="chip u">unknown</span><span class="wt">Record goods receipt, consume BOM/wastage in the system, lift the finished goods, arrange loaders.</span><span class="own">Stores</span></div>
+  <div class="arrow">↓</div>
+  <div class="step nfl"><span class="idx">17</span><span class="nm">Dispatch / distribution to shelf</span><span class="chip u">unknown</span><span class="wt">Dispatch from NFL warehouse out to the shelf.</span><span class="own">Stores</span></div>
+
+  <div class="branch"><b>Variant branch — SFG / ETO processing (SOP B, flow 5.1.2):</b> for semi-finished goods, NFL sends material to the vendor with a <b>transfer note</b> (not a full purchase), the vendor processes it, and it returns under a <b>new material code</b> while the old code is consumed. Same PR→PO start, monitoring, and vendor lead times; steps 10–11 are lighter because NFL supplies the base material directly.</div>
+  <div class="branch" style="margin-top:.5rem;"><b>Runs throughout:</b> VAS acts as the bridge to the vendor; monthly productivity/wastage reconciliation and stock counts; quarterly business-performance review meetings. Ongoing — not on the launch clock.</div>
+</div>
+
+<!-- SECTION 2 -->
+<h2><span class="n">02</span> Detailed step labels</h2>
+<p class="lede">Every box above, spelled out: what it is, what happens and what document it produces, who owns it, and how long it takes (SOP figure, or "unknown").</p>
+<table>
+<thead><tr><th>#</th><th>Step &amp; what happens (output)</th><th>Owner</th><th>Duration</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><b>Product brief.</b> Marketing sets what to make, projected demand, launch date and pricing → <i>product brief</i>.</td><td>Marketing/Commercial</td><td><span class="k">10 business days</span></td></tr>
+<tr><td>2</td><td><b>Vendor identification.</b> Supply Chain finds candidate 3PMs, holds initial talks, secures their consent → <i>shortlist + consent</i>.</td><td>Supply Chain</td><td><span class="k">10 business days</span></td></tr>
+<tr><td>3</td><td><b>Capability &amp; due diligence.</b> IRD checks capacity, infrastructure, GMP/GWP, product specs, stability report → <i>due-diligence assessment</i>.</td><td>IRD</td><td><span class="k">10 business days</span></td></tr>
+<tr><td>4</td><td><b>Initial quality audit.</b> QA audits the vendor's processes, logs gaps; Supply Chain drives closure; re-audit if needed → <i>audit report + gap closure</i>.</td><td>QA</td><td><span class="k">10 business days</span></td></tr>
+<tr><td>5</td><td><b>Formulation approval + trials.</b> IRD approves recipe &amp; packaging and runs trial batches; <i>in parallel</i> Supply Chain finalises rates and terms → <i>approved formulation, trial output, agreed rates</i>.</td><td>IRD ‖ Supply Chain</td><td><span class="k">10 business days</span></td></tr>
+<tr><td>6</td><td><b>Commercial review &amp; sign-off.</b> Supply Chain reviews commercials with Finance; contract must be signed before production → <i>commercial approval</i>.</td><td>Supply Chain + Finance</td><td><span class="u">unknown</span></td></tr>
+<tr><td>7</td><td><b>Legal contract.</b> Legal drafts the 3P agreement and negotiates to signature → <i>signed 3PM contract</i>.</td><td>Legal</td><td><span class="k">60 days (up to 90)</span></td></tr>
+<tr><td>8</td><td><b>FG requisition.</b> Planning raises the finished-goods requisition by the 5th of the month, ~70 days ahead, matched to contracted capacity → <i>FG PR</i>.</td><td>Planning</td><td><span class="k">70 days in advance</span></td></tr>
+<tr><td>9</td><td><b>PR→PO + BOM.</b> Procurement converts PR to PO, calculates the BOM, raises and places component orders → <i>FG PO + component POs</i>.</td><td>Procurement</td><td><span class="k">2 days fixed / 5 non-fixed</span></td></tr>
+<tr><td>10</td><td><b>RM sourcing &amp; delivery.</b> NFL buys the ingredients and takes delivery. Order placed in 2–5 days; actual delivery time not stated → <i>raw materials in stock</i>.</td><td>Procurement</td><td><span class="u">unknown (delivery)</span></td></tr>
+<tr><td>11</td><td><b>Packaging arrival.</b> Printed polybags arrive from the supplier → <i>packaging in stock</i>.</td><td>Procurement/supplier</td><td><span class="k">25 days</span></td></tr>
+<tr><td>12</td><td><b>Over-printing &amp; stickering.</b> Artwork drawn from the spec (2d), QC approves it (2d), print/sticker run at printer &amp; vendor (7d) → <i>finished printed packaging</i>.</td><td>Procurement / QC / vendor</td><td><span class="k">2 + 2 + 7 days</span></td></tr>
+<tr><td>13</td><td><b>Transfer + incoming QC + receipt.</b> RM &amp; packaging shipped to the vendor; QC inspects incoming material; store records goods receipt within 24h; batch numbers passed via transfer note → <i>GRN + transfer note</i>.</td><td>Stores / QC</td><td><span class="k">24h receipt</span> · <span class="u">QC unknown</span></td></tr>
+<tr><td>14</td><td><b>Production.</b> The vendor manufactures the goods → <i>finished goods at vendor site</i>.</td><td>3PM vendor</td><td><span class="k">30 days (40 Ittefaq)</span></td></tr>
+<tr><td>15</td><td><b>FG quality check.</b> QC inspects the finished lot at the vendor and clears it for lifting → <i>QC release</i>.</td><td>QA / QC</td><td><span class="u">unknown</span></td></tr>
+<tr><td>16</td><td><b>Goods receipt &amp; lifting.</b> Stores records goods receipt, consumes BOM &amp; wastage in the system, lifts the goods, arranges loaders → <i>GR + dispatch plan</i>.</td><td>Stores</td><td><span class="u">unknown</span></td></tr>
+<tr><td>17</td><td><b>Dispatch to shelf.</b> Goods leave the NFL warehouse for the shelf → <i>product on shelf</i>.</td><td>Stores</td><td><span class="u">unknown</span></td></tr>
+</tbody>
+</table>
+
+<!-- SECTION 3 -->
+<h2><span class="n">03</span> Buffers &amp; safety times — and why</h2>
+<p class="lede">Every cushion the SOPs build in, and the risk each one protects against.</p>
+
+<div class="card"><h4>Packaging safety stock — <span class="val">35 days</span></h4><p class="why">Polybags take 25 days to arrive. Holding ~35 days of stock means production never waits for a fresh delivery, with ~10 days extra cushion for a late supplier or a demand spike. Protects against: <b>packaging stockout halting production</b>.</p></div>
+
+<div class="card"><h4>Finished-goods requisition raised <span class="val">70 days ahead</span></h4><p class="why">The combined lead time (packaging prep + 30–40 day manufacturing) is long, and vendor capacity is contracted monthly. Ordering ~70 days out reserves that capacity and lets materials be ready in time. Protects against: <b>no capacity/materials when production is due</b>.</p></div>
+
+<div class="card"><h4>Legal contract extension <span class="val">60 → 90 days</span></h4><p class="why">Negotiations can run long. The extra 30 days acknowledges that up front so a slow contract isn't treated as a failure. Protects against: <b>rushing terms or stalling the whole launch on a contract</b>.</p></div>
+
+<div class="card"><h4>Price mechanisms — <span class="val">10-day escalation · bi-annual reset</span></h4><p class="why">Price escalations are negotiated within 10 days, and fixed-rate contracts are re-priced ~7 days before each 3-month period ends. Locks pricing ahead of expiry. Protects against: <b>rate disputes interrupting supply</b>.</p></div>
+
+<div class="card"><h4>Monthly requisition batching — <span class="val">5th of each month</span></h4><p class="why">Demand is gathered and processed once a month, which suits bulk ordering and the vendor's monthly capacity. It's a scheduling rhythm, not a physical limit. Protects planning efficiency — but creates a wait for anything that misses the cutoff (see time-loss below).</p></div>
+
+<!-- SECTION 4 -->
+<h2><span class="n">04</span> Baseline idea → shelf timeline</h2>
+<p class="lede">Stage by stage, with known times (from the SOPs) separated from unknowns, and a note on what runs in sequence vs parallel. Because several steps have no stated time, this is given as a <b>known minimum</b>, not an invented total.</p>
+
+<div class="note"><b>The biggest swing:</b> whether the onboarding steps run one-after-another or overlap, and whether the 60–90 day legal contract overlaps the technical work. The SOP lists them as sequential 10-business-day gates (step 5 has internal parallelism). If they truly run in sequence, the baseline is much longer. <b>Confirm the real sequencing with your manager.</b></div>
+
+<h3>Scenario A — new product on a new vendor</h3>
+<div class="tl">
+  <div class="stage"><div class="sname">Onboarding, technical steps 1–5 (sequential)</div><div class="sd"><span class="k">~50 business days ≈ 70 calendar days (known)</span></div></div>
+  <div class="stage"><div class="sname">Commercial sign-off (step 6)</div><div class="sd"><span class="u">unknown</span></div></div>
+  <div class="stage"><div class="sname">Legal contract (step 7) — starts after terms agreed, must finish before production</div><div class="sd"><span class="k">+60 to 90 days (known)</span> · overlap with technical steps uncertain</div></div>
+  <div class="stage"><div class="sname">Batching wait for the monthly cycle</div><div class="sd"><span class="u">0–30 days (estimate ~15)</span></div></div>
+  <div class="stage"><div class="sname">Production cycle (steps 8–14, anchored at "70 days in advance")</div><div class="sd"><span class="k">~70 days (known)</span> · includes some unknown sub-steps (RM delivery, incoming QC)</div></div>
+  <div class="stage"><div class="sname">FG QC → receipt → dispatch to shelf (steps 15–17)</div><div class="sd"><span class="u">unknown</span></div></div>
+</div>
+<div class="tot">Known minimum so far: <b>~70 (onboarding) + 60 (legal) + 70 (production) ≈ 200 calendar days (~6.5 months)</b>, plus all unknown steps on top. If legal overlaps the technical onboarding, the lower bound is closer to ~140 days.</div>
+
+<h3>Scenario B — new product on an existing vendor</h3>
+<div class="tl">
+  <div class="stage"><div class="sname">Light onboarding — recipe approval, trials, rate amendment only (no full audit, no new legal contract)</div><div class="sd"><span class="u">~10–20 business days (partly unknown)</span></div></div>
+  <div class="stage"><div class="sname">Batching wait for the monthly cycle</div><div class="sd"><span class="u">0–30 days (estimate ~15)</span></div></div>
+  <div class="stage"><div class="sname">Production cycle (steps 8–14)</div><div class="sd"><span class="k">~70 days (known)</span></div></div>
+  <div class="stage"><div class="sname">FG QC → receipt → dispatch to shelf</div><div class="sd"><span class="u">unknown</span></div></div>
+</div>
+<div class="tot">Known minimum so far: <b>~70 days (production) + light onboarding ≈ 85–100 calendar days (~3 months)</b>, plus unknown steps. Roughly <b>~50 days faster</b> than Scenario A, almost entirely by skipping the full onboarding + legal contract.</div>
+
+<!-- SECTION 5 -->
+<h2><span class="n">05</span> Time-loss points</h2>
+<p class="lede">Where time is lost or at risk, focused on the three areas that matter for speed-to-execution. Numbers not in the SOP are marked <i>(estimate)</i>.</p>
+<table>
+<thead><tr><th>Point</th><th>Area</th><th>Cause</th><th>Time impact</th><th>Owned by</th></tr></thead>
+<tbody>
+<tr><td>RM sourcing &amp; delivery</td><td>Raw material</td><td>NFL buys ingredients itself; the vendor can't start until they arrive. Order placed in 2–5 days but delivery time isn't stated; non-fixed rates add negotiation.</td><td><span class="u">~15–25 days (estimate)</span></td><td>NFL</td></tr>
+<tr><td>Packaging arrival</td><td>Packaging</td><td>25-day polybag lead time. Buffered by 35-day safety stock for existing SKUs — but a new SKU's new artwork can't be pre-stocked, so the full 25 days lands on the clock.</td><td>Up to 25 days</td><td>NFL</td></tr>
+<tr><td>Over-printing &amp; stickering</td><td>Packaging + approval</td><td>Artwork draw + a QC approval + the print/sticker run.</td><td>~11 days</td><td>NFL</td></tr>
+<tr><td>Quality &amp; commercial gates</td><td>Approvals</td><td>Artwork QC (2d), incoming-material QC (unknown), FG QC (unknown), commercial sign-off (unknown). Each can stall if the queue is busy.</td><td><span class="u">compounds; several unknown</span></td><td>NFL</td></tr>
+<tr><td>Legal contracting (new vendors)</td><td>Approvals</td><td>Drafting + negotiation of the 3P agreement — the single largest sign-off delay.</td><td>60–90 days</td><td>NFL</td></tr>
+<tr><td>Batching wait</td><td>Scheduling</td><td>Requisitions only go out on the 5th of the month; anything ready just after waits for the next cycle. A scheduling choice, not a physical limit — cheap to fix.</td><td><span class="u">0–30 days (estimate ~15)</span></td><td>NFL</td></tr>
+<tr><td>Non-fixed-rate negotiation</td><td>Approvals</td><td>Rates taken from vendors and escalations negotiated before orders proceed.</td><td>Up to ~10 days</td><td>NFL</td></tr>
+<tr><td>Production lead time</td><td>—</td><td>Core manufacturing; Ittefaq (40d) slower than others (30d).</td><td>30–40 days</td><td>3PM</td></tr>
+</tbody>
+</table>
+
+<div class="note"><b>The through-line:</b> almost every compressible delay is NFL-owned — RM sourcing, packaging, the approval gates and the 60–90 day legal contract. The one big block NFL doesn't own is the 30–40 day manufacturing. Model 3 is slow because NFL keeps the slow parts in-house; Models 2 and 1 hand exactly those parts (RM, packaging) to the vendor.</div>
+
+<p class="foot">Built from SOP A (NFL/SCM/3/001) and SOP B (NFL/PRO/3/006). "Known" = stated in an SOP; "unknown" = no time given in either SOP; "estimate" = a working assumption to confirm. Business days converted to calendar days at ~1.4×. Current-state ("Model 3") only — improvement options are out of scope for this map.</p>
+
+</div>
+</body>
+</html>
